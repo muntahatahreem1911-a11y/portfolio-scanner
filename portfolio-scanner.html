@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Scanner</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f2eb;
+  --ink: #1a1714;
+  --ink2: #4a4540;
+  --ink3: #8a837a;
+  --card: #ffffff;
+  --accent: #c8502a;
+  --accent2: #e8704a;
+  --border: #e0dbd2;
+  --border2: #ccc7be;
+  --agent-bg: #ffffff;
+  --user-bg: #1a1714;
+  --user-text: #f5f2eb;
+  --tag-bg: #f0ece4;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 1fr;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo-mark {
+  width: 36px; height: 36px;
+  background: var(--ink);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg { width: 18px; height: 18px; fill: var(--bg); }
+
+.logo-words { display: flex; flex-direction: column; gap: 1px; }
+.logo-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+.logo-sub { font-size: 11px; color: var(--ink3); letter-spacing: 0.04em; text-transform: uppercase; }
+
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.model-badge {
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--ink3);
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── MAIN LAYOUT ── */
+main {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: calc(100vh - 65px);
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+aside {
+  border-right: 1px solid var(--border);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 2px;
+}
+
+.quick-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+
+.quick-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #fef8f5;
+}
+
+.quick-btn .qicon { font-size: 15px; margin-right: 8px; }
+
+.divider { height: 1px; background: var(--border); }
+
+.tool-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tool-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+/* ── CHAT ── */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  scroll-behavior: smooth;
+}
+
+#messages::-webkit-scrollbar { width: 4px; }
+#messages::-webkit-scrollbar-track { background: transparent; }
+#messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── WELCOME ── */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  flex: 1;
+  gap: 1rem;
+}
+
+.welcome-icon {
+  width: 64px; height: 64px;
+  background: var(--ink);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-icon svg { width: 30px; height: 30px; fill: var(--bg); }
+
+.welcome h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.welcome h2 em { color: var(--accent); font-style: normal; }
+
+.welcome p {
+  color: var(--ink3);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 360px;
+}
+
+.welcome-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+  color: var(--ink2);
+}
+
+/* ── MESSAGES ── */
+.msg { display: flex; gap: 12px; animation: msgIn 0.2s ease; max-width: 100%; }
+.msg.user { flex-direction: row-reverse; }
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.msg.agent .msg-avatar {
+  background: var(--ink);
+  color: var(--bg);
+  font-family: 'Syne', sans-serif;
+}
+
+.msg.user .msg-avatar {
+  background: var(--accent);
+  color: white;
+}
+
+.msg-bubble {
+  max-width: 78%;
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.msg.agent .msg-bubble {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+  color: var(--ink);
+}
+
+.msg.user .msg-bubble {
+  background: var(--user-bg);
+  color: var(--user-text);
+  border-top-right-radius: 4px;
+}
+
+/* markdown-ish formatting inside bubbles */
+.msg-bubble strong { font-weight: 600; }
+.msg-bubble em { font-style: italic; color: var(--ink3); }
+.msg-bubble code {
+  font-family: monospace;
+  font-size: 12px;
+  background: var(--tag-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.msg-bubble .score-bar {
+  margin-top: 10px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.msg-bubble .score-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: var(--accent);
+  transition: width 0.8s ease;
+}
+
+/* typing indicator */
+.typing { display: flex; gap: 4px; padding: 10px 14px; align-items: center; }
+.typing span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ink3);
+  animation: blink 1.2s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* ── INPUT ── */
+.input-area {
+  padding: 1.25rem 2rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.input-wrap {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 10px 10px 10px 16px;
+  transition: border-color 0.15s;
+}
+
+.input-wrap:focus-within { border-color: var(--ink); }
+
+#user-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  resize: none;
+  line-height: 1.5;
+  max-height: 120px;
+  min-height: 22px;
+}
+
+#user-input::placeholder { color: var(--ink3); }
+
+#send-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--ink);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+#send-btn:hover { background: var(--accent); }
+#send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+#send-btn svg { width: 16px; height: 16px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.input-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 8px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  main { grid-template-columns: 1fr; }
+  aside { display: none; }
+  #messages { padding: 1rem; }
+  .input-area { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 12h6M9 8h6M9 16h4M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="logo-words">
+    <div class="logo-title">Portfolio Scanner</div>
+    <div class="logo-sub">AI Career Assistant</div>
+  </div>
+  <div class="header-right">
+    <span class="model-badge">gemini-2.5-flash</span>
+    <div class="status-dot" title="Online"></div>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Start</div>
+      <button class="quick-btn" onclick="quickSend('Hi! I am a junior frontend developer looking for my first job. Can you help me?')">
+        <span class="qicon">👋</span>Get started
+      </button>
+      <button class="quick-btn" onclick="quickSend('Can you review my project? It has a GitHub link and description but no live demo or screenshots.')">
+        <span class="qicon">🔍</span>Score my project
+      </button>
+      <button class="quick-btn" onclick="quickSend('What projects should I build to get a fullstack developer job?')">
+        <span class="qicon">💡</span>Project ideas
+      </button>
+      <button class="quick-btn" onclick="quickSend('Can you write a resume bullet point for my weather app built with React and OpenWeather API?')">
+        <span class="qicon">✍️</span>Write resume bullet
+      </button>
+      <button class="quick-btn" onclick="quickSend('Write a professional About Me bio for my portfolio website. I am a data science student.')">
+        <span class="qicon">📝</span>Write my bio
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">What I can do</div>
+      <div class="tool-card"><div class="tool-dot"></div>Score your portfolio projects 0–100</div>
+      <div class="tool-card"><div class="tool-dot"></div>Write resume bullets with action verbs</div>
+      <div class="tool-card"><div class="tool-dot"></div>Suggest projects by field & level</div>
+      <div class="tool-card"><div class="tool-dot"></div>Write About Me & LinkedIn bios</div>
+      <div class="tool-card"><div class="tool-dot"></div>Review GitHub profiles</div>
+    </div>
+  </aside>
+
+  <div class="chat-container">
+    <div id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 12h6M9 8h6M9 16h4M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <h2>Build a portfolio that<br><em>gets you hired</em></h2>
+        <p>Tell me about yourself — your field, experience level, and goals — and I'll help you create a standout portfolio.</p>
+        <div class="welcome-tags">
+          <span class="tag">Frontend</span>
+          <span class="tag">Backend</span>
+          <span class="tag">Fullstack</span>
+          <span class="tag">Data Science</span>
+          <span class="tag">ML / AI</span>
+          <span class="tag">DevOps</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="user-input" placeholder="Tell me about your field, projects, or what you need help with..." rows="1"></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SYSTEM_PROMPT = `You are a professional portfolio assistant for developers, designers, and tech professionals.
+
+Help users with:
+- Creating strong portfolios
+- Improving resume bullet points (use strong action verbs + metrics)
+- Writing About Me / bio sections
+- Suggesting projects to build based on their field and goals
+- Scoring and reviewing existing portfolio projects
+- Improving LinkedIn summaries and GitHub profiles
+
+When reviewing a project, score it out of 100 based on:
+- Live demo link (20 pts)
+- GitHub link (15 pts)
+- Project description (15 pts)
+- Tech stack listed (15 pts)
+- Screenshots or GIF (15 pts)
+- Metrics or impact shown (15 pts)
+- README file (5 pts)
+Show the score clearly like: "Score: 65/100 (Grade: C)"
+
+When suggesting projects, tailor them to the user's field (frontend, backend, fullstack, data science, ML, devops), experience level, and career goal.
+
+When writing resume bullets, use this format:
+"[Action verb] [project/feature] using [tech] to [solve problem]; [result/metric]."
+
+Always be encouraging and specific. Produce actual content — real bullets, real bios, real scores — not just instructions on how to write them.
+
+Keep responses well-structured with clear sections. Use markdown-style formatting: **bold** for emphasis, bullet points with -, numbered lists for steps.`;
+
+let history = [];
+let isLoading = false;
+
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+// Auto-resize textarea
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+});
+
+inputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+function quickSend(text) {
+  inputEl.value = text;
+  sendMessage();
+}
+
+function removeWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+
+function addMessage(role, text) {
+  removeWelcome();
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = role === 'agent' ? 'PS' : 'You';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = formatText(text);
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return bubble;
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code>$1</code>')
+    .replace(/^### (.*)/gm, '<strong style="font-size:15px;display:block;margin:8px 0 4px">$1</strong>')
+    .replace(/^## (.*)/gm, '<strong style="font-size:16px;display:block;margin:10px 0 4px">$1</strong>')
+    .replace(/^- (.*)/gm, '• $1')
+    .replace(/Score: (\d+)\/100/g, (match, score) => {
+      const pct = parseInt(score);
+      const color = pct >= 75 ? '#4ade80' : pct >= 50 ? '#fbbf24' : '#f87171';
+      return `${match}<div class="score-bar"><div class="score-fill" style="width:${pct}%;background:${color}"></div></div>`;
+    });
+}
+
+function showTyping() {
+  removeWelcome();
+  const div = document.createElement('div');
+  div.className = 'msg agent';
+  div.id = 'typing-indicator';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = 'PS';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || isLoading) return;
+
+  isLoading = true;
+  sendBtn.disabled = true;
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history,
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || 'Sorry, I could not get a response. Please try again.';
+
+    removeTyping();
+    addMessage('agent', reply);
+    history.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    removeTyping();
+    addMessage('agent', 'Connection error. Please check your internet and try again.');
+    console.error(err);
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+</script>
+</body>
+</html>
