@@ -513,8 +513,22 @@ Always be encouraging and specific. Produce actual content — real bullets, rea
 
 Keep responses well-structured with clear sections. Use markdown-style formatting: **bold** for emphasis, bullet points with -, numbered lists for steps.`;
 
-let history = [];
+let history = JSON.parse(localStorage.getItem('portfolio_chat_history') || '[]');
 let isLoading = false;
+
+function saveHistory() {
+  localStorage.setItem('portfolio_chat_history', JSON.stringify(history));
+}
+
+function restoreHistory() {
+  if (history.length > 0) {
+    removeWelcome();
+    history.forEach(msg => {
+      const role = msg.role === 'user' ? 'user' : 'agent';
+      addMessage(role, msg.content);
+    });
+  }
+}
 
 const messagesEl = document.getElementById('messages');
 const inputEl = document.getElementById('user-input');
@@ -566,11 +580,12 @@ function addMessage(role, text) {
 function formatText(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^\* (.*)$/gm, '• $1<br>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
     .replace(/`(.*?)`/g, '<code>$1</code>')
-    .replace(/^### (.*)/gm, '<strong style="font-size:15px;display:block;margin:8px 0 4px">$1</strong>')
-    .replace(/^## (.*)/gm, '<strong style="font-size:16px;display:block;margin:10px 0 4px">$1</strong>')
-    .replace(/^- (.*)/gm, '• $1')
+    .replace(/^### (.*)$/gm, '<strong style="font-size:15px;display:block;margin-top:8px">$1</strong>')
+    .replace(/^## (.*)$/gm, '<strong style="font-size:16px;display:block;margin-top:8px">$1</strong>')
+    .replace(/^- (.*)$/gm, '• $1<br>')
     .replace(/Score: (\d+)\/100/g, (match, score) => {
       const pct = parseInt(score);
       const color = pct >= 75 ? '#4ade80' : pct >= 50 ? '#fbbf24' : '#f87171';
@@ -614,27 +629,26 @@ async function sendMessage() {
 
   addMessage('user', text);
   history.push({ role: 'user', content: text });
+  saveHistory();
 
   showTyping();
 
-  try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: SYSTEM_PROMPT,
-        messages: history,
-      })
-    });
+   try {
+  const response = await fetch('http://127.0.0.1:5000/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: text
+    })
+  });
 
-    const data = await response.json();
-    const reply = data.content?.[0]?.text || 'Sorry, I could not get a response. Please try again.';
+  const data = await response.json();
+  const reply = data.reply || data.error || 'Sorry, I could not get a response.';
 
     removeTyping();
     addMessage('agent', reply);
     history.push({ role: 'assistant', content: reply });
+    saveHistory();
 
   } catch (err) {
     removeTyping();
@@ -646,6 +660,7 @@ async function sendMessage() {
   sendBtn.disabled = false;
   inputEl.focus();
 }
+restoreHistory();
 </script>
 </body>
 </html>

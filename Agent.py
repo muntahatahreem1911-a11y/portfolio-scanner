@@ -10,13 +10,13 @@ genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 # ── REAL TOOLS ────────────────────────────────────────────────────────────────
 
 def score_portfolio(
-    has_live_demo: bool,
-    has_github_link: bool,
-    has_description: bool,
-    has_tech_stack_listed: bool,
-    has_screenshots: bool,
-    has_metrics_or_impact: bool,
-    has_readme: bool,
+    has_live_demo: bool = False,
+    has_github_link: bool = False,
+    has_description: bool = False,
+    has_tech_stack_listed: bool = False,
+    has_screenshots: bool = False,
+    has_metrics_or_impact: bool = False,
+    has_readme: bool = False,
 ) -> dict:
     """Scores a portfolio project out of 100 and returns improvement tips."""
 
@@ -216,7 +216,7 @@ tools = [score_portfolio, generate_project_description, recommend_projects, fetc
 # ── AGENT ─────────────────────────────────────────────────────────────────────
 
 model = genai.GenerativeModel(
-    model_name="gemini-2.5-flash",
+    model_name="gemini-flash-latest",
     tools=tools,
     system_instruction="""
 You are a professional portfolio assistant for developers.
@@ -242,22 +242,22 @@ chat = model.start_chat(enable_automatic_function_calling=True)
 
 # ── RUN ───────────────────────────────────────────────────────────────────────
 
-print("=" * 50)
-print("   Portfolio Scanner Agent")
-print("   Powered by Gemini + Real Tools")
-print("   Type 'quit' to exit")
-print("=" * 50)
-print()
+if __name__ == "__main__":
+    print("=" * 50)
+    print("   Portfolio Scanner Agent")
+    print("   Powered by Gemini + Real Tools")
+    print("   Type 'quit' to exit")
+    print("=" * 50)
+    print()
 
-while True:
-    user_input = input("You: ").strip()
-    if not user_input:
-        continue
-    if user_input.lower() in ["quit", "exit", "q"]:
-        print("Goodbye! Good luck with your portfolio!")
-        break
+    while True:
+        user_input = input("You: ").strip()
+        if not user_input:
+            continue
+        if user_input.lower() in ["quit", "exit", "q"]:
+            print("Goodbye! Good luck with your portfolio!")
+            break
 
-    response = chat.send_message(user_input)
-    print(f"\nAgent: {response.text}\n")
-    print("-" * 50)
-
+        response = chat.send_message(user_input)
+        print(f"\nAgent: {response.text}\n")
+        print("-" * 50)
