@@ -412,7 +412,7 @@ aside {
     <div class="logo-sub">AI Career Assistant</div>
   </div>
   <div class="header-right">
-    <span class="model-badge">gemini-2.5-flash</span>
+    <span class="model-badge">gemini-flash-latest</span>
     <div class="status-dot" title="Online"></div>
   </div>
 </header>
@@ -634,7 +634,7 @@ async function sendMessage() {
   showTyping();
 
    try {
-  const response = await fetch('http://127.0.0.1:5000/chat', {
+  const response = await fetch('https://portfolio-scanner.onrender.com/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
