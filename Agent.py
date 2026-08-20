@@ -173,17 +173,25 @@ def fetch_github_profile(username: str) -> dict:
     """Fetches public GitHub profile info for a user."""
     import urllib.request
     import json
+    from concurrent.futures import ThreadPoolExecutor
 
-    try:
-        url = f"https://api.github.com/users/{username}"
+    def _fetch(url):
         req = urllib.request.Request(url, headers={"User-Agent": "portfolio-scanner"})
         with urllib.request.urlopen(req, timeout=5) as res:
-            data = json.loads(res.read())
+            return json.loads(res.read())
 
+    try:
+        profile_url = f"https://api.github.com/users/{username}"
         repos_url = f"https://api.github.com/users/{username}/repos?sort=updated&per_page=5"
-        req2 = urllib.request.Request(repos_url, headers={"User-Agent": "portfolio-scanner"})
-        with urllib.request.urlopen(req2, timeout=5) as res2:
-            repos = json.loads(res2.read())
+
+        # These two calls don't depend on each other, so run them at the same
+        # time instead of one after another — cuts worst-case latency from
+        # ~10s (5s + 5s sequential) down to ~5s (both in parallel).
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            profile_future = executor.submit(_fetch, profile_url)
+            repos_future = executor.submit(_fetch, repos_url)
+            data = profile_future.result()
+            repos = repos_future.result()
 
         top_repos = [
             {
